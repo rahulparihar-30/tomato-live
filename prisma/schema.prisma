@@ -1,0 +1,267 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  RESTAURANT
+  RIDER
+  ADMIN
+}
+
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  READY
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REJECTED
+  CANCELLED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+// ========================
+// USER
+// ========================
+
+model User {
+  id           String  @id @default(uuid())
+  name         String
+  email        String  @unique
+  passwordHash String
+  role         Role    @default(CUSTOMER)
+  isActive     Boolean @default(true)
+
+  restaurants Restaurant[]
+  rider       Rider?
+  orders      Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([role])
+  @@map("users")
+}
+
+// ========================
+// RESTAURANT
+// ========================
+
+model Restaurant {
+  id        String  @id @default(uuid())
+  userId    String
+  name      String
+  latitude  Float
+  longitude Float
+  isActive  Boolean @default(true)
+
+  owner User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  orders Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("restaurants")
+}
+
+// ========================
+// RIDER
+// ========================
+
+model Rider {
+  id           String  @id @default(uuid())
+  userId       String  @unique
+  capacity     Int     @default(2)
+  activeOrders Int     @default(0)
+  isActive     Boolean @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  orders Order[]
+  offers DispatchOffer[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("riders")
+}
+
+// ========================
+// ORDER
+// ========================
+
+model Order {
+  id           String      @id @default(uuid())
+  customerId   String
+  restaurantId String
+  riderId      String?
+  status       OrderStatus @default(PLACED)
+
+  total Decimal @db.Decimal(12, 2)
+
+  deliveryLatitude  Float
+  deliveryLongitude Float
+
+  idempotencyKey String
+  requestHash    String
+
+  acceptedAt  DateTime?
+  readyAt     DateTime?
+  assignedAt  DateTime?
+  pickedUpAt  DateTime?
+  deliveredAt DateTime?
+  cancelledAt DateTime?
+
+  cancellationReason String?
+
+  customer User @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+
+  rider Rider? @relation(fields: [riderId], references: [id], onDelete: Restrict)
+
+  payment Payment?
+  offers  DispatchOffer[]
+  events  OrderEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([customerId, idempotencyKey])
+  @@index([customerId, createdAt])
+  @@index([restaurantId, status])
+  @@index([riderId, status])
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+// ========================
+// PAYMENT
+// ========================
+
+model Payment {
+  id      String        @id @default(uuid())
+  orderId String        @unique
+  amount  Decimal       @db.Decimal(12, 2)
+  status  PaymentStatus @default(PENDING)
+
+  paidAt DateTime?
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("payments")
+}
+
+// ========================
+// DISPATCH OFFER
+// ========================
+
+model DispatchOffer {
+  id      String      @id @default(uuid())
+  orderId String
+  riderId String
+  status  OfferStatus @default(PENDING)
+
+  expiresAt  DateTime
+  acceptedAt DateTime?
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  rider Rider @relation(fields: [riderId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([riderId, status, expiresAt])
+  @@index([orderId, status])
+  @@index([status, expiresAt])
+  @@map("dispatch_offers")
+}
+
+// ========================
+// ORDER EVENT
+// ========================
+
+model OrderEvent {
+  id        String       @id @default(uuid())
+  orderId   String
+  oldStatus OrderStatus?
+  status    OrderStatus
+  actorId   String?
+  metadata  Json?
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+  @@map("order_events")
+}
+
+// ========================
+// WEBHOOK EVENT
+// ========================
+
+model WebhookEvent {
+  id              String @id @default(uuid())
+  providerEventId String @unique
+  type            String
+  payload         Json
+
+  processedAt DateTime @default(now())
+
+  @@map("webhook_events")
+}
+
+// ========================
+// TRANSACTIONAL OUTBOX
+// ========================
+
+model OutboxEvent {
+  id          String       @id @default(uuid())
+  eventType   String
+  aggregateId String
+  payload     Json
+  status      OutboxStatus @default(PENDING)
+
+  attempts    Int       @default(0)
+  lastError   String?
+  processedAt DateTime?
+  availableAt DateTime  @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, availableAt])
+  @@map("outbox_events")
+}

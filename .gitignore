@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+src/generated/prisma/
+coverage/
+*.log
+
+.agents
+.claude
+.windsurf
+
+db.svg
+src/
