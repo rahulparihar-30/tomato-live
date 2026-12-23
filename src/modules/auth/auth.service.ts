@@ -1,13 +1,13 @@
 
-import prisma from "../database/prisma.js";
+import prisma from "../../database/prisma.js";
 import {
     hashPassword,
     comparePassword
-} from "../utils/password.js";
+} from "../../utils/password.js";
 
-import { generateToken } from "../utils/jwt.js";
-import { AppError } from "../utils/app-error.js";
-import { Prisma } from "../generated/prisma/client.js";
+import { generateToken } from "../../utils/jwt.js";
+import { AppError } from "../../utils/app-error.js";
+import { Prisma } from "../../generated/prisma/client.js";
 
 import type {
     RegisterInput,

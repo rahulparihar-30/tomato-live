@@ -1,8 +1,11 @@
 import express, { type Express, type Request, type Response } from "express"
 import prisma from "./database/prisma.js"
 import redis from "./config/redis.js"
-import authRoutes from "./auth/auth.routes.js"
 import cors from "cors"
+
+import authRoutes from "./modules/auth/auth.routes.js"
+import evalRoutes from "./modules/eval/eval.routes.js"
+import { errorHandler } from "./middlewares/error.middleware.js";
 
 const app: Express = express()
 app.use(cors())
@@ -45,6 +48,15 @@ app.get("/health/ready", async (req: Request, res: Response) => {
     })
 })
 
+//Auth Routes
 app.use("/api/auth", authRoutes);
 
+//Eval Routes
+if (process.env.ENABLE_EVAL_ENDPOINTS == "true") {
+    app.use("/api/eval", evalRoutes);
+
+}
+
+//
+app.use(errorHandler);
 export default app;

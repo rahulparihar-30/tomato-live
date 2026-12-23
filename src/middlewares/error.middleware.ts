@@ -32,7 +32,8 @@ export const errorHandler = (
             }
         })
     }
-
+    if (err instanceof SyntaxError && "type" in err && err.type === "entity.parse.failed") return res.status(400).json({ success: false, error: { code: "INVALID_JSON", message: "Malformed JSON" } });
+    
     console.error(err)
 
     return res.status(500).json({

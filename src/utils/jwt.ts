@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken"
 import type { SignOptions } from "jsonwebtoken"
-import type { AuthPayload } from "../auth/auth.types.js"
+import type { AuthPayload } from "../modules/auth/auth.types.js"
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
