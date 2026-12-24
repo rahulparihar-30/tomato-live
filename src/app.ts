@@ -3,9 +3,12 @@ import prisma from "./database/prisma.js"
 import redis from "./config/redis.js"
 import cors from "cors"
 
+import { errorHandler } from "./middlewares/error.middleware.js";
+
+
 import authRoutes from "./modules/auth/auth.routes.js"
 import evalRoutes from "./modules/eval/eval.routes.js"
-import { errorHandler } from "./middlewares/error.middleware.js";
+import orderRoutes from "./modules/orders/order.routes.js"
 
 const app: Express = express()
 app.use(cors())
@@ -57,6 +60,7 @@ if (process.env.ENABLE_EVAL_ENDPOINTS == "true") {
 
 }
 
-//
+//Order Routes
+app.use("/api/order", orderRoutes)
 app.use(errorHandler);
 export default app;
