@@ -12,7 +12,8 @@
     "generate": "prisma generate --config prisma7.config.ts",
     "migrate": "prisma migrate deploy --config prisma7.config.ts",
     "build": "npm run generate && tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "simulate": "node scripts/simulate.mjs"
   },
   "repository": {
     "type": "git",
