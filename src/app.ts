@@ -17,6 +17,7 @@ import paymentRoutes from "./modules/payments/payment.routes.js";
 
 const app: Express = express()
 app.use(cors())
+app.get("/", (_req, res) => res.redirect("/docs/"));
 app.get("/openapi.json", (_req, res) => res.json(openapi));
 app.use("/docs", swagger.serve, swagger.setup(openapi));
 app.use("/api/payments", paymentRoutes);
