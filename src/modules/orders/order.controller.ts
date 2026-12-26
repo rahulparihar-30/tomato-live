@@ -84,7 +84,7 @@ export class OrderController {
             const actor = req.user;
 
             if (!actor) {
-                throw new AppError(401, "UNAUTHARIZED", "Autehntication Required.")
+                throw new AppError(401, "UNAUTHORIZED", "Authentication required.")
             }
 
             const orderId = orderIdSchema.parse(req.params.id);
@@ -104,7 +104,7 @@ export class OrderController {
         try {
             const actor = req.user;
             if (!actor) {
-                throw new AppError(401, "UNAUTHARIZED", "Autehntication Required.")
+                throw new AppError(401, "UNAUTHORIZED", "Authentication required.")
             }
             const orderId = orderIdSchema.parse(req.params.id);
             const data = updateOrderStatusSchema.parse(req.body)
