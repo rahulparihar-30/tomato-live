@@ -1,3 +1,5 @@
+import swagger from "swagger-ui-express";
+import { openapi } from "./openapi.js";
 import supportRoutes from "./modules/support/support.routes.js";
 import express, { type Express, type Request, type Response } from "express"
 import prisma from "./database/prisma.js"
@@ -15,6 +17,8 @@ import paymentRoutes from "./modules/payments/payment.routes.js";
 
 const app: Express = express()
 app.use(cors())
+app.get("/openapi.json", (_req, res) => res.json(openapi));
+app.use("/docs", swagger.serve, swagger.setup(openapi));
 app.use("/api/payments", paymentRoutes);
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true }))
