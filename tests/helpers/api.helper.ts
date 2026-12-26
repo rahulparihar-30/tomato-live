@@ -172,3 +172,45 @@ export async function waitFor<T>(
 
     throw new Error("Condition timed out");
 }
+
+
+export async function createReadyOrder(
+    customer: Actor,
+    restaurant: Actor
+): Promise<string> {
+
+    const response = await createOrder(
+        customer,
+        restaurant.id
+    );
+
+    expect(response.status).toBe(201);
+
+    const orderId =
+        response.body.order?.id ??
+        response.body.data?.id ??
+        response.body.id;
+
+    expect(typeof orderId).toBe("string");
+
+    const { sendPaymentWebhook } = await import("./payment.helper.js");
+    expect((await sendPaymentWebhook(orderId)).status).toBe(200);
+
+    const accepted = await updateOrderStatus(
+        orderId,
+        restaurant.token,
+        "ACCEPTED"
+    );
+
+    expect(accepted.status).toBe(200);
+
+    const ready = await updateOrderStatus(
+        orderId,
+        restaurant.token,
+        "READY"
+    );
+
+    expect(ready.status).toBe(200);
+
+    return orderId;
+}

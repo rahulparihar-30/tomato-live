@@ -10,9 +10,11 @@ import authRoutes from "./modules/auth/auth.routes.js"
 import evalRoutes from "./modules/eval/eval.routes.js"
 import orderRoutes from "./modules/orders/order.routes.js"
 import riderRoutes from "./modules/riders/rider.routes.js"
+import paymentRoutes from "./modules/payments/payment.routes.js";
 
 const app: Express = express()
 app.use(cors())
+app.use("/api/payments", paymentRoutes);
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true }))
 

@@ -311,7 +311,7 @@ export class OrderService {
 
         const updatedOrder =  await prisma.$transaction(async (tx) => {
 
-            // 1. Fetch order inside transaction
+            await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId} FOR UPDATE`;
             const order = await tx.order.findUnique({
                 where: {
                     id: orderId
