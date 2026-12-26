@@ -7,5 +7,18 @@ const router = Router()
 const riderController = new RiderController()
 
 router.post("/:id/location", authenticate, authorize("RIDER"), riderController.updateLocation);
+router.get(
+    "/:id/offers",
+    authenticate,
+    authorize("RIDER"),
+    riderController.getOffers
+);
+
+router.post(
+    "/:id/offers/:offerId/accept",
+    authenticate,
+    authorize("RIDER"),
+    riderController.acceptOffer
+);
 
 export default router;
