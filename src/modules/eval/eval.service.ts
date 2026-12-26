@@ -142,7 +142,7 @@ export class EvalService {
             }
         });
 
-        // TODO: Initialize rider locations in Redis (M3)
+        // Initialize rider locations in Redis
         if (response.riders.length > 0) {
             const pipeline = redis.pipeline();
             for (const rider of response.riders) {
