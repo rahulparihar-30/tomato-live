@@ -1,3 +1,4 @@
+import supportRoutes from "./modules/support/support.routes.js";
 import express, { type Express, type Request, type Response } from "express"
 import prisma from "./database/prisma.js"
 import redis from "./config/redis.js"
@@ -67,6 +68,7 @@ if (process.env.ENABLE_EVAL_ENDPOINTS == "true") {
 app.use("/api/orders", orderRoutes);
 //Rider Routes
 app.use("/api/riders", riderRoutes);
+app.use("/api/support", supportRoutes);
 app.use((_req, res) => res.status(404).json({ success: false, error: { code: "NOT_FOUND", message: "Route not found." } }));
 app.use(errorHandler);
 export default app;
