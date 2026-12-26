@@ -5,6 +5,10 @@ import type {
     UpdateLocationInput
 } from "./rider.validation.js";
 
+import {
+    trackingPubSubService
+} from "../tracking/tracking-pubsub.service.js";
+
 export class RiderLocationService {
 
     private readonly GEO_KEY = "riders:locations";
@@ -56,6 +60,31 @@ export class RiderLocationService {
 
             throw new Error(
                 "Failed to update rider location"
+            );
+        }
+
+        // Publish only after storing the location successfully.
+        try {
+
+            await trackingPubSubService.publishRiderLocation({
+
+                type: "RIDER_LOCATION_UPDATED",
+
+                riderId,
+
+                lat: data.lat,
+
+                lng: data.lng,
+
+                timestamp: updatedAt
+
+            });
+
+        } catch (error) {
+
+            console.error(
+                "[Tracking] Location broadcast failed",
+                error
             );
         }
 

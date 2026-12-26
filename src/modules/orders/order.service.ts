@@ -15,6 +15,8 @@ import type {
     UpdateOrderStatusInput
 } from "./order.validation.js";
 
+import { trackingPubSubService } from "../tracking/tracking-pubsub.service.js";
+
 
 type OrderWithOwnership = {
     customerId: string;
@@ -307,7 +309,7 @@ export class OrderService {
         data: UpdateOrderStatusInput
     ) {
 
-        return await prisma.$transaction(async (tx) => {
+        const updatedOrder =  await prisma.$transaction(async (tx) => {
 
             // 1. Fetch order inside transaction
             const order = await tx.order.findUnique({
@@ -537,5 +539,31 @@ export class OrderService {
                 }
             });
         });
+
+        try {
+
+            await trackingPubSubService.publishOrderStatus({
+
+                type: "ORDER_STATUS_UPDATED",
+
+                orderId: updatedOrder.id,
+
+                status: updatedOrder.status,
+
+                riderId: updatedOrder.riderId,
+
+                timestamp: new Date().toISOString()
+
+            });
+
+        } catch (error) {
+
+            console.error(
+                "[Tracking] Status broadcast failed",
+                error
+            );
+        }
+
+        return updatedOrder;
     }
 }

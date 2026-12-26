@@ -13,6 +13,15 @@ import {
     dispatchRecoveryWorker
 } from "./workers/dispatch-recovery.worker.js";
 
+import {
+    redisPublisher,
+    redisSubscriber
+} from "./config/redis.pubsub.js";
+
+import {
+    trackingConnectionsService
+} from "./modules/tracking/tracking-connection.service.js";
+
 const PORT = Number(process.env.PORT ?? 5000);
 
 // Start server
@@ -70,6 +79,9 @@ async function shutdown(signal: string) {
             }
         );
 
+        // 2. Close all active SSE connections.
+        await trackingConnectionsService.closeAll();
+
         // 3. Stop background publishers.
         await dispatchRecoveryWorker.stop();
 
@@ -85,6 +97,11 @@ async function shutdown(signal: string) {
         await dispatchQueue.close();
 
         await bullmqConnection.quit();
+
+        // 7. Close tracking Redis connections.
+        await redisSubscriber.quit();
+
+        await redisPublisher.quit();
 
         // 8. Close main Redis connection.
         await redis.quit();

@@ -19,6 +19,7 @@ import {
 import { AppError } from "../../utils/app-error.js";
 import type { AuthPayload } from "../auth/auth.types.js";
 
+import { trackingPubSubService } from "../tracking/tracking-pubsub.service.js";
 
 const locationService = new RiderLocationService();
 
@@ -593,6 +594,28 @@ export class DispatchService {
             };
 
         });
+        try {
+
+            await trackingPubSubService.publishOrderAssignment({
+
+                type: "ORDER_ASSIGNED",
+
+                orderId: result.order_id,
+
+                riderId: result.rider_id,
+
+                timestamp: new Date().toISOString()
+
+            });
+
+        } catch (error) {
+
+            console.error(
+                "[Tracking] Failed to publish assignment",
+                error
+            );
+        }
+
         return result;
     }
 
